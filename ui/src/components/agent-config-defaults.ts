@@ -1,7 +1,9 @@
 import type { CreateConfigValues } from "@paperclipai/adapter-utils";
+import { DEFAULT_CODEX_PROVIDER } from "@paperclipai/adapter-codex-local";
 
 export const defaultCreateValues: CreateConfigValues = {
   adapterType: "claude_local",
+  codexProvider: DEFAULT_CODEX_PROVIDER,
   cwd: "",
   instructionsFilePath: "",
   promptTemplate: "",

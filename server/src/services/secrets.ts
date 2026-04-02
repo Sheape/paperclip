@@ -3,6 +3,7 @@ import type { Db } from "@paperclipai/db";
 import { companySecrets, companySecretVersions } from "@paperclipai/db";
 import type { AgentEnvConfig, EnvBinding, SecretProvider } from "@paperclipai/shared";
 import { envBindingSchema } from "@paperclipai/shared";
+import { resolveCodexProviderEnv } from "@paperclipai/adapter-codex-local";
 import { conflict, notFound, unprocessable } from "../errors.js";
 import { getSecretProvider, listSecretProviders } from "../secrets/provider-registry.js";
 
@@ -348,12 +349,16 @@ export function secretService(db: Db) {
     resolveAdapterConfigForRuntime: async (companyId: string, adapterConfig: Record<string, unknown>): Promise<{ config: Record<string, unknown>; secretKeys: Set<string> }> => {
       const resolved = { ...adapterConfig };
       const secretKeys = new Set<string>();
+      const providerEnv = resolveCodexProviderEnv(adapterConfig.codexProvider);
       if (!Object.prototype.hasOwnProperty.call(adapterConfig, "env")) {
+        if (Object.keys(providerEnv).length > 0) {
+          resolved.env = providerEnv;
+        }
         return { config: resolved, secretKeys };
       }
       const record = asRecord(adapterConfig.env);
       if (!record) {
-        resolved.env = {};
+        resolved.env = providerEnv;
         return { config: resolved, secretKeys };
       }
       const env: Record<string, string> = {};
@@ -373,7 +378,7 @@ export function secretService(db: Db) {
           secretKeys.add(key);
         }
       }
-      resolved.env = env;
+      resolved.env = { ...providerEnv, ...env };
       return { config: resolved, secretKeys };
     },
   };

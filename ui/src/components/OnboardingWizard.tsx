@@ -16,6 +16,13 @@ import {
   PopoverContent,
   PopoverTrigger
 } from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { cn } from "../lib/utils";
 import {
@@ -35,7 +42,9 @@ import {
 } from "../lib/onboarding-launch";
 import {
   DEFAULT_CODEX_LOCAL_BYPASS_APPROVALS_AND_SANDBOX,
-  DEFAULT_CODEX_LOCAL_MODEL
+  DEFAULT_CODEX_LOCAL_MODEL,
+  DEFAULT_CODEX_PROVIDER,
+  type CodexProvider,
 } from "@paperclipai/adapter-codex-local";
 import { DEFAULT_CURSOR_LOCAL_MODEL } from "@paperclipai/adapter-cursor-local";
 import { DEFAULT_GEMINI_LOCAL_MODEL } from "@paperclipai/adapter-gemini-local";
@@ -106,6 +115,7 @@ export function OnboardingWizard() {
   // Step 2
   const [agentName, setAgentName] = useState("CEO");
   const [adapterType, setAdapterType] = useState<AdapterType>("claude_local");
+  const [codexProvider, setCodexProvider] = useState<CodexProvider>(DEFAULT_CODEX_PROVIDER);
   const [model, setModel] = useState("");
   const [command, setCommand] = useState("");
   const [args, setArgs] = useState("");
@@ -285,6 +295,7 @@ export function OnboardingWizard() {
     setCompanyGoal("");
     setAgentName("CEO");
     setAdapterType("claude_local");
+    setCodexProvider(DEFAULT_CODEX_PROVIDER);
     setModel("");
     setCommand("");
     setArgs("");
@@ -314,6 +325,7 @@ export function OnboardingWizard() {
     const config = adapter.buildAdapterConfig({
       ...defaultCreateValues,
       adapterType,
+      codexProvider,
       model:
         adapterType === "codex_local"
           ? model || DEFAULT_CODEX_LOCAL_MODEL
@@ -949,6 +961,28 @@ export function OnboardingWizard() {
                           </PopoverContent>
                         </Popover>
                       </div>
+                    </div>
+                  )}
+
+                  {adapterType === "codex_local" && (
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">
+                        Codex provider
+                      </label>
+                      <Select
+                        value={codexProvider}
+                        onValueChange={(value) =>
+                          setCodexProvider(value as CodexProvider)
+                        }
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Choose a provider" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="openai">OpenAI</SelectItem>
+                          <SelectItem value="azure_openai">Azure OpenAI</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                   )}
 

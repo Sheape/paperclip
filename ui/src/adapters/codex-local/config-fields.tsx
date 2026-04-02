@@ -1,10 +1,18 @@
 import type { AdapterConfigFieldsProps } from "../types";
+import { DEFAULT_CODEX_PROVIDER } from "@paperclipai/adapter-codex-local";
 import {
   Field,
   ToggleField,
   DraftInput,
   help,
 } from "../../components/agent-config-primitives";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ChoosePathButton } from "../../components/PathInstructionsModal";
 import { LocalWorkspaceRuntimeFields } from "../local-workspace-runtime-fields";
 
@@ -27,9 +35,30 @@ export function CodexLocalConfigFields({
 }: AdapterConfigFieldsProps) {
   const bypassEnabled =
     config.dangerouslyBypassApprovalsAndSandbox === true || config.dangerouslyBypassSandbox === true;
+  const codexProvider = isCreate
+    ? values!.codexProvider ?? DEFAULT_CODEX_PROVIDER
+    : String(config.codexProvider ?? DEFAULT_CODEX_PROVIDER);
 
   return (
     <>
+      <Field label="Codex provider" hint={help.codexProvider}>
+        <Select
+          value={codexProvider}
+          onValueChange={(v) =>
+            isCreate
+              ? set!({ codexProvider: v as "openai" | "azure_openai" })
+              : mark("adapterConfig", "codexProvider", v)
+          }
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Choose a provider" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="openai">OpenAI</SelectItem>
+            <SelectItem value="azure_openai">Azure OpenAI</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
       {!hideInstructionsFile && (
         <Field label="Agent instructions file" hint={instructionsFileHint}>
           <div className="flex items-center gap-2">

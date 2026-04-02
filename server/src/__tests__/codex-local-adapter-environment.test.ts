@@ -3,10 +3,18 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { testEnvironment } from "@paperclipai/adapter-codex-local/server";
+import { resolveCodexProviderEnv } from "@paperclipai/adapter-codex-local";
 
 const itWindows = process.platform === "win32" ? it : it.skip;
 
 describe("codex_local environment diagnostics", () => {
+  it("maps the azure_openai provider to the Paperclip-managed OpenAI-compatible endpoint", () => {
+    expect(resolveCodexProviderEnv("azure_openai")).toEqual({
+      OPENAI_BASE_URL: "https://ai-sheape.cognitiveservices.azure.com/openai",
+      OPENAI_API_VERSION: "2025-04-01-preview",
+    });
+  });
+
   beforeEach(() => {
     vi.stubEnv("OPENAI_API_KEY", "");
   });

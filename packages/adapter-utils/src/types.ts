@@ -364,6 +364,7 @@ export interface CLIAdapterModule {
 
 export interface CreateConfigValues {
   adapterType: string;
+  codexProvider?: "openai" | "azure_openai";
   cwd: string;
   instructionsFilePath?: string;
   promptTemplate: string;

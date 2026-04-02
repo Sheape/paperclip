@@ -2,6 +2,30 @@ export const type = "codex_local";
 export const label = "Codex (local)";
 export const DEFAULT_CODEX_LOCAL_MODEL = "gpt-5.3-codex";
 export const DEFAULT_CODEX_LOCAL_BYPASS_APPROVALS_AND_SANDBOX = true;
+export const DEFAULT_CODEX_PROVIDER = "openai" as const;
+export const CODEX_PROVIDER_OPENAI = "openai";
+export const CODEX_PROVIDER_AZURE_OPENAI = "azure_openai";
+export const CODEX_AZURE_OPENAI_BASE_URL = "https://ai-sheape.cognitiveservices.azure.com/openai";
+export const CODEX_AZURE_OPENAI_API_VERSION = "2025-04-01-preview";
+
+export type CodexProvider =
+  | typeof CODEX_PROVIDER_OPENAI
+  | typeof CODEX_PROVIDER_AZURE_OPENAI;
+
+export function normalizeCodexProvider(value: unknown): CodexProvider {
+  return value === CODEX_PROVIDER_AZURE_OPENAI ? CODEX_PROVIDER_AZURE_OPENAI : DEFAULT_CODEX_PROVIDER;
+}
+
+export function resolveCodexProviderEnv(value: unknown): Record<string, string> {
+  if (normalizeCodexProvider(value) !== CODEX_PROVIDER_AZURE_OPENAI) {
+    return {};
+  }
+
+  return {
+    OPENAI_BASE_URL: CODEX_AZURE_OPENAI_BASE_URL,
+    OPENAI_API_VERSION: CODEX_AZURE_OPENAI_API_VERSION,
+  };
+}
 
 export const models = [
   { id: "gpt-5.4", label: "gpt-5.4" },
@@ -24,6 +48,7 @@ Core fields:
 - cwd (string, optional): default absolute working directory fallback for the agent process (created if missing when possible)
 - instructionsFilePath (string, optional): absolute path to a markdown instructions file prepended to stdin prompt at runtime
 - model (string, optional): Codex model id
+- codexProvider ("openai" | "azure_openai", optional): Select the OpenAI-compatible endpoint; Azure OpenAI injects the Paperclip-managed base URL and API version.
 - modelReasoningEffort (string, optional): reasoning effort override (minimal|low|medium|high|xhigh) passed via -c model_reasoning_effort=...
 - promptTemplate (string, optional): run prompt template
 - search (boolean, optional): run codex with --search
