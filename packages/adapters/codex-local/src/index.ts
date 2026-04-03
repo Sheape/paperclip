@@ -27,6 +27,14 @@ export function resolveCodexProviderEnv(value: unknown): Record<string, string> 
   };
 }
 
+export function resolveCodexProviderConfigArgs(value: unknown): string[] {
+  if (normalizeCodexProvider(value) !== CODEX_PROVIDER_AZURE_OPENAI) {
+    return [];
+  }
+
+  return ["-c", `openai_base_url=${JSON.stringify(CODEX_AZURE_OPENAI_BASE_URL)}`];
+}
+
 export const models = [
   { id: "gpt-5.4", label: "gpt-5.4" },
   { id: DEFAULT_CODEX_LOCAL_MODEL, label: DEFAULT_CODEX_LOCAL_MODEL },

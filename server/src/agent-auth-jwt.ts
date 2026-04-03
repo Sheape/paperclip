@@ -18,6 +18,7 @@ export interface LocalAgentJwtClaims {
 }
 
 const JWT_ALGORITHM = "HS256";
+const DEV_AGENT_JWT_SECRET = "paperclip-dev-secret";
 
 function parseNumber(value: string | undefined, fallback: number) {
   const parsed = Number(value);
@@ -26,11 +27,8 @@ function parseNumber(value: string | undefined, fallback: number) {
 }
 
 function jwtConfig() {
-  const secret = process.env.PAPERCLIP_AGENT_JWT_SECRET;
-  if (!secret) return null;
-
   return {
-    secret,
+    secret: resolveLocalAgentJwtSecret(),
     ttlSeconds: parseNumber(process.env.PAPERCLIP_AGENT_JWT_TTL_SECONDS, 60 * 60 * 48),
     issuer: process.env.PAPERCLIP_AGENT_JWT_ISSUER ?? "paperclip",
     audience: process.env.PAPERCLIP_AGENT_JWT_AUDIENCE ?? "paperclip-api",
@@ -65,9 +63,18 @@ function safeCompare(a: string, b: string) {
   return timingSafeEqual(left, right);
 }
 
+export function resolveLocalAgentJwtSecret(): string {
+  const betterAuthSecret = process.env.BETTER_AUTH_SECRET?.trim();
+  if (betterAuthSecret) return betterAuthSecret;
+
+  const agentJwtSecret = process.env.PAPERCLIP_AGENT_JWT_SECRET?.trim();
+  if (agentJwtSecret) return agentJwtSecret;
+
+  return DEV_AGENT_JWT_SECRET;
+}
+
 export function createLocalAgentJwt(agentId: string, companyId: string, adapterType: string, runId: string) {
   const config = jwtConfig();
-  if (!config) return null;
 
   const now = Math.floor(Date.now() / 1000);
   const claims: LocalAgentJwtClaims = {
